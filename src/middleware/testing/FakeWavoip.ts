@@ -140,6 +140,7 @@ export class FakeCallActive extends FakeEmitter<CallActiveEvents> implements Cal
   status = "ACTIVE" as const;
   connectionStatus = "connected" as const;
   connection_status = "connected" as const;
+  transportKind = "webrtc" as const;
   audioAnalyserIn = Promise.resolve({} as AnalyserNode);
   audioAnalyserOut = Promise.resolve({} as AnalyserNode);
   audio_analyser = Promise.resolve({} as AnalyserNode);
