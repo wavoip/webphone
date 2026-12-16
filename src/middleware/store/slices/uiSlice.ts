@@ -28,6 +28,9 @@ export type UiSliceState = {
    *  loop da outra. */
   dialToken: number;
   recentNumbers: string[];
+  /** Chamada com o diálogo de diagnóstico aberto. Guardar o id, e não um booleano, fecha o
+   *  diálogo quando a chamada troca. */
+  diagnosticsCallId: string | null;
 };
 
 export type UiSliceActions = {
@@ -43,6 +46,7 @@ export type UiSliceActions = {
   setDialError: (error: string) => void;
   setDialIsLoading: (loading: boolean) => void;
   bumpDialToken: () => void;
+  setDiagnosticsCallId: (callId: string | null) => void;
 };
 
 export type UiSlice = UiSliceState & UiSliceActions;
@@ -67,6 +71,7 @@ export const createUiSlice: StateCreator<MiddlewareStore, [], [], UiSlice> = (se
   dialIsLoading: false,
   dialToken: 0,
   recentNumbers: [],
+  diagnosticsCallId: null,
   setScreen: (screen) => set({ screen }),
   setTheme: (theme) => set({ theme }),
   setSetting: (key, value) => set((state) => ({ settings: { ...state.settings, [key]: value } })),
@@ -80,4 +85,5 @@ export const createUiSlice: StateCreator<MiddlewareStore, [], [], UiSlice> = (se
   pushRecentNumber: (num) =>
     set((state) => ({ recentNumbers: [num, ...state.recentNumbers.filter((n) => n !== num)].slice(0, 8) })),
   setRecentNumbers: (recentNumbers) => set({ recentNumbers }),
+  setDiagnosticsCallId: (diagnosticsCallId) => set({ diagnosticsCallId }),
 });

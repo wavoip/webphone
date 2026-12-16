@@ -107,6 +107,9 @@ export type TranslationKey =
   | "Tested at"
   | "Recent issues"
   | "Recent ICE diagnostics"
+  | "Recent calls"
+  | "Transport"
+  | "This call goes over WSS and does not use ICE"
   | "Call diagnostics"
   | "Realtime stats"
   | "Audio levels"
@@ -237,6 +240,9 @@ const ptBR: LocaleResource = {
   "Tested at": "Testado em",
   "Recent issues": "Problemas recentes",
   "Recent ICE diagnostics": "Diagnósticos ICE recentes",
+  "Recent calls": "Chamadas recentes",
+  Transport: "Transporte",
+  "This call goes over WSS and does not use ICE": "Esta chamada vai por WSS e não usa ICE.",
   "Call diagnostics": "Diagnóstico da chamada",
   "Realtime stats": "Estatísticas em tempo real",
   "Audio levels": "Níveis de áudio",
@@ -363,6 +369,9 @@ const es: LocaleResource = {
   "Tested at": "Probado a las",
   "Recent issues": "Problemas recientes",
   "Recent ICE diagnostics": "Diagnósticos ICE recientes",
+  "Recent calls": "Llamadas recientes",
+  Transport: "Transporte",
+  "This call goes over WSS and does not use ICE": "Esta llamada va por WSS y no usa ICE.",
   "Call diagnostics": "Diagnóstico de la llamada",
   "Realtime stats": "Estadísticas en tiempo real",
   "Audio levels": "Niveles de audio",

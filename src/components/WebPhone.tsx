@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useStore } from "zustand";
+import { CallConnectionAlert } from "@/components/CallConnectionAlert";
 import StatusBar from "@/components/layout/status-bar/StatusBar";
 import { PipPortal } from "@/components/PipPortal";
 import { useMiddleware } from "@/middleware/react/hooks";
@@ -37,6 +38,7 @@ export function WebPhone() {
   return (
     <>
       <StatusBar />
+      <CallConnectionAlert />
       <div
         role="application"
         className="wv:flex wv:flex-1 wv:relative wv:px-7"

@@ -90,6 +90,20 @@ describe("DebugProvider", () => {
     expect(result.current.recentIssues[0].issue).toBe("ICE_CONNECTION_FAILED");
   });
 
+  it("records the type and transport of each active call once", () => {
+    const { result } = renderHook(() => useDebugInfo(), { wrapper: wrap(middleware) });
+
+    const active = new FakeCallActive("call-5", "tok-1");
+    active.type = "UNOFFICIAL";
+    active.transportKind = "ws";
+    act(() => middleware.store.getState().setActive(active));
+    act(() => middleware.store.getState().setActive(undefined));
+    act(() => middleware.store.getState().setActive(active));
+
+    expect(result.current.recentCalls).toHaveLength(1);
+    expect(result.current.recentCalls[0]).toMatchObject({ callId: "call-5", type: "UNOFFICIAL", transportKind: "ws" });
+  });
+
   it("caps the issue ring buffer at 20 entries", () => {
     const { result } = renderHook(() => useDebugInfo(), { wrapper: wrap(middleware) });
 

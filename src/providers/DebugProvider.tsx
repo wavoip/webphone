@@ -1,9 +1,11 @@
 import type {
   CallActive,
   CallOutgoing,
+  CallType,
   ConnectivityIssue,
   IceDiagnostics,
   Offer,
+  TransportKind,
   Unsubscribe,
 } from "@wavoip/wavoip-api";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
@@ -33,7 +35,15 @@ export type IceRecord = {
   diag: IceDiagnostics;
 };
 
+export type CallRecord = {
+  at: number;
+  callId: string;
+  type: CallType;
+  transportKind: TransportKind;
+};
+
 type DebugInfo = {
+  recentCalls: CallRecord[];
   recentIssues: IssueRecord[];
   recentIceDiagnostics: IceRecord[];
 };
@@ -42,6 +52,7 @@ const DebugContext = createContext<DebugInfo | undefined>(undefined);
 
 export function DebugProvider({ children }: { children: ReactNode }) {
   const middleware = useMiddleware();
+  const [recentCalls, setRecentCalls] = useState<CallRecord[]>([]);
   const [recentIssues, setRecentIssues] = useState<IssueRecord[]>([]);
   const [recentIceDiagnostics, setRecentIceDiagnostics] = useState<IceRecord[]>([]);
 
@@ -55,6 +66,14 @@ export function DebugProvider({ children }: { children: ReactNode }) {
   const pushIce = useCallback((callId: string, diag: IceDiagnostics) => {
     setRecentIceDiagnostics((prev) => {
       const next = [...prev, { at: Date.now(), callId, diag }];
+      return next.slice(Math.max(0, next.length - MAX_HISTORY));
+    });
+  }, []);
+
+  const pushCall = useCallback((call: CallActive) => {
+    setRecentCalls((prev) => {
+      if (prev.some((r) => r.callId === call.id)) return prev;
+      const next = [...prev, { at: Date.now(), callId: call.id, type: call.type, transportKind: call.transportKind }];
       return next.slice(Math.max(0, next.length - MAX_HISTORY));
     });
   }, []);
@@ -97,6 +116,7 @@ export function DebugProvider({ children }: { children: ReactNode }) {
       (active) => {
         unsubActive?.();
         unsubActive = wireCall(active);
+        if (active) pushCall(active);
       },
     );
 
@@ -117,9 +137,13 @@ export function DebugProvider({ children }: { children: ReactNode }) {
       for (const cleanup of activeOffers.values()) cleanup();
       activeOffers = new Map();
     };
-  }, [middleware, pushIssue, pushIce]);
+  }, [middleware, pushIssue, pushIce, pushCall]);
 
-  return <DebugContext.Provider value={{ recentIssues, recentIceDiagnostics }}>{children}</DebugContext.Provider>;
+  return (
+    <DebugContext.Provider value={{ recentCalls, recentIssues, recentIceDiagnostics }}>
+      {children}
+    </DebugContext.Provider>
+  );
 }
 
 export function useDebugInfo(): DebugInfo {

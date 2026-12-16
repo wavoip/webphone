@@ -3,6 +3,7 @@ import type { CallActive, TransportStatus } from "@wavoip/wavoip-api";
 import { useEffect, useState } from "react";
 import { CallDiagnosticsDialog } from "@/components/layout/status-bar/CallDiagnosticsDialog";
 import { useCallStats } from "@/components/layout/status-bar/useCallStats";
+import { TRANSPORT_LABEL } from "@/lib/transport-label";
 
 const PING_POLL_MS = 500;
 
@@ -43,7 +44,7 @@ const STRENGTH_STYLES: Record<ConnectionStrength, { text: string; bg: string; ri
 };
 
 export function Ping({ call }: Props) {
-  const ping = useCallStats(call, PING_POLL_MS)?.rtt.avg ?? null;
+  const ping = useCallStats(call, PING_POLL_MS)?.rtt.avg || null;
   const [connectionStatus, setConnectionStatus] = useState<TransportStatus>(call.connectionStatus);
   const [strength, setStrength] = useState<ConnectionStrength>(ConnectionStrength.high);
 
@@ -71,6 +72,7 @@ export function Ping({ call }: Props) {
       >
         <WifiXIcon className="wv:size-4" />
         <span className="wv:text-[11px] wv:font-medium">offline</span>
+        <TransportTag call={call} />
       </CallDiagnosticsDialog>
     );
   }
@@ -87,8 +89,13 @@ export function Ping({ call }: Props) {
       <span className="wv:text-[11px] wv:font-medium wv:tabular-nums wv:whitespace-nowrap">
         {ping !== null ? `${ping.toFixed(0)} ms` : "—"}
       </span>
+      <TransportTag call={call} />
     </CallDiagnosticsDialog>
   );
+}
+
+function TransportTag({ call }: Props) {
+  return <span className="wv:text-[10px] wv:opacity-70">{TRANSPORT_LABEL[call.transportKind]}</span>;
 }
 
 function SignalIcon({ strength, className }: { strength: ConnectionStrength; className?: string }) {

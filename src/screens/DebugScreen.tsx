@@ -4,6 +4,7 @@ import {
   GlobeIcon,
   MicrophoneIcon,
   PackageIcon,
+  PhoneIcon,
   StethoscopeIcon,
   WarningIcon,
   WaveformIcon,
@@ -14,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { collectSystemInfo, type SystemInfo } from "@/lib/system-info";
+import { TRANSPORT_LABEL } from "@/lib/transport-label";
 import { useDebugInfo } from "@/providers/DebugProvider";
 
 const DEFAULT_STUN_SERVERS = [
@@ -72,6 +74,7 @@ export function DebugScreen() {
       },
       system,
       stunResults,
+      recentCalls: debug.recentCalls,
       recentIceDiagnostics: debug.recentIceDiagnostics,
       recentIssues: debug.recentIssues,
     };
@@ -168,6 +171,33 @@ export function DebugScreen() {
                   )}
                 </li>
               ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card title={t("Recent calls")} icon={<PhoneIcon className="wv:size-4" weight="duotone" />}>
+          {debug.recentCalls.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <ul className="wv:text-xs wv:font-mono wv:break-all wv:flex wv:flex-col wv:gap-1">
+              {debug.recentCalls
+                .slice()
+                .reverse()
+                .map((r) => (
+                  <li
+                    key={r.callId}
+                    className="wv:flex wv:flex-wrap wv:items-center wv:gap-x-2 wv:gap-y-1 wv:rounded wv:bg-muted/40 wv:px-2 wv:py-1"
+                  >
+                    <span className="wv:tabular-nums wv:text-muted-foreground">{formatTimestamp(r.at)}</span>
+                    <span className="wv:rounded wv:bg-background wv:px-1.5 wv:py-0.5 wv:text-foreground">
+                      call: {r.callId}
+                    </span>
+                    <span>{r.type}</span>
+                    <span className="wv:rounded wv:bg-background wv:px-1.5 wv:py-0.5">
+                      {TRANSPORT_LABEL[r.transportKind]}
+                    </span>
+                  </li>
+                ))}
             </ul>
           )}
         </Card>

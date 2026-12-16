@@ -1,5 +1,6 @@
 import type { CallActive } from "@wavoip/wavoip-api";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo } from "react";
+import { useStore } from "zustand";
 import { AudioLevelBar } from "@/components/layout/status-bar/AudioLevelBar";
 import { useCallStats } from "@/components/layout/status-bar/useCallStats";
 import {
@@ -11,6 +12,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { t } from "@/lib/i18n";
+import { TRANSPORT_LABEL } from "@/lib/transport-label";
+import { useMiddleware } from "@/middleware/react/hooks";
 import { useDebugInfo } from "@/providers/DebugProvider";
 import { useShadowRoot } from "@/providers/ShadowRootProvider";
 
@@ -25,7 +28,9 @@ type Props = {
 export function CallDiagnosticsDialog({ call, triggerClassName, children }: Props) {
   const { root } = useShadowRoot();
   const debug = useDebugInfo();
-  const [open, setOpen] = useState(false);
+  const { store } = useMiddleware();
+  const open = useStore(store, (s) => s.diagnosticsCallId === call.id);
+  const setOpen = (next: boolean) => store.getState().setDiagnosticsCallId(next ? call.id : null);
   const stats = useCallStats(call, STATS_POLL_MS, open);
 
   const lastIce = useMemo(() => {
@@ -49,6 +54,12 @@ export function CallDiagnosticsDialog({ call, triggerClassName, children }: Prop
           <DialogDescription className="wv:text-xs wv:font-mono">{`call: ${call.id}`}</DialogDescription>
         </DialogHeader>
 
+        <Section title={t("Transport")}>
+          <div className="wv:text-xs wv:font-mono wv:rounded wv:bg-muted/40 wv:p-2">
+            <KV k={call.type} v={TRANSPORT_LABEL[call.transportKind]} />
+          </div>
+        </Section>
+
         <Section title={t("Realtime stats")}>
           {stats == null ? (
             <Empty />
@@ -62,13 +73,13 @@ export function CallDiagnosticsDialog({ call, triggerClassName, children }: Prop
               <StatGroup label="TX">
                 <KV k="pkt" v={String(stats.tx.total)} />
                 <KV k="kB" v={(stats.tx.total_bytes / 1024).toFixed(1)} />
-                <KV k="loss" v={`${(stats.tx.loss * 100).toFixed(1)}%`} />
+                <KV k="loss" v={formatLoss(stats.tx.loss, stats.tx.total)} />
                 <KV k="kbps" v={stats.tx.bitrate_kbps.toFixed(1)} />
               </StatGroup>
               <StatGroup label="RX">
                 <KV k="pkt" v={String(stats.rx.total)} />
                 <KV k="kB" v={(stats.rx.total_bytes / 1024).toFixed(1)} />
-                <KV k="loss" v={`${(stats.rx.loss * 100).toFixed(1)}%`} />
+                <KV k="loss" v={formatLoss(stats.rx.loss, stats.rx.total + stats.rx.loss)} />
                 <KV k="kbps" v={stats.rx.bitrate_kbps.toFixed(1)} />
                 <KV k="jitter" v={stats.rx.jitter_ms.toFixed(1)} />
               </StatGroup>
@@ -89,9 +100,13 @@ export function CallDiagnosticsDialog({ call, triggerClassName, children }: Prop
         )}
 
         <Section title="ICE">
-          <pre className="wv:text-xs wv:font-mono wv:whitespace-pre-wrap wv:break-all wv:rounded wv:bg-muted/40 wv:p-2">
-            {lastIce ? JSON.stringify(lastIce, null, 2) : "—"}
-          </pre>
+          {call.transportKind === "ws" ? (
+            <p className="wv:text-xs wv:text-muted-foreground">{t("This call goes over WSS and does not use ICE")}</p>
+          ) : (
+            <pre className="wv:text-xs wv:font-mono wv:whitespace-pre-wrap wv:break-all wv:rounded wv:bg-muted/40 wv:p-2">
+              {lastIce ? JSON.stringify(lastIce, null, 2) : "—"}
+            </pre>
+          )}
         </Section>
 
         <Section title={t("Recent issues")}>
@@ -114,6 +129,13 @@ export function CallDiagnosticsDialog({ call, triggerClassName, children }: Prop
       </DialogContent>
     </Dialog>
   );
+}
+
+/** O RTCP reporta perda negativa quando o outro lado recebe pacotes duplicados. */
+function formatLoss(reportedLoss: number, expectedPackets: number): string {
+  const lostPackets = Math.max(0, reportedLoss);
+  const percent = expectedPackets > 0 ? (lostPackets / expectedPackets) * 100 : 0;
+  return `${lostPackets} (${percent.toFixed(1)}%)`;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
