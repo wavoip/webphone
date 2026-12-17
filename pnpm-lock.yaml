@@ -45,8 +45,8 @@ importers:
         specifier: ^1.2.8
         version: 1.2.8(@types/react-dom@19.1.7(@types/react@19.1.10))(@types/react@19.1.10)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@wavoip/wavoip-api':
-        specifier: ^2.9.0
-        version: 2.9.0
+        specifier: ^2.9.1
+        version: 2.9.1
       a18n:
         specifier: ^1.12.4
         version: 1.12.4
@@ -1639,8 +1639,8 @@ packages:
   '@vue/shared@3.5.21':
     resolution: {integrity: sha512-+2k1EQpnYuVuu3N7atWyG3/xoFWIVJZq4Mz8XNOdScFI0etES75fbny/oU4lKWk/577P1zmg0ioYvpGEDZ3DLw==}
 
-  '@wavoip/wavoip-api@2.9.0':
-    resolution: {integrity: sha512-a6WaE4WOazSxYPI+V3QgioKFaX8i9uo3XvkASAsfY/PG+cuRyHyzUnzJiMmR8UhaIeWmXnGR+ddtssUi/xKPAg==}
+  '@wavoip/wavoip-api@2.9.1':
+    resolution: {integrity: sha512-rFch2bLjDahVTnYzphn4uEdoTkbgOvnKsqToPdFFpQtWTXrSX3h/jcZJSHw5xQYrrIOD+iSGvEVvbf+MgM7YxQ==}
 
   a18n@1.12.4:
     resolution: {integrity: sha512-CvDcw/b7+u8iyLSN6008iEKR36oAnAF6RgprHZy3Tiw8bQuSVm0q2daYwnjIeM92TZktxkgfL+uYwwdsJXDVCA==}
@@ -4581,7 +4581,7 @@ snapshots:
 
   '@vue/shared@3.5.21': {}
 
-  '@wavoip/wavoip-api@2.9.0':
+  '@wavoip/wavoip-api@2.9.1':
     dependencies:
       a18n: 1.12.4
       axios: 1.18.1
