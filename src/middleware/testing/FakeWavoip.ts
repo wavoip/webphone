@@ -5,12 +5,14 @@ import type {
   CallOutgoingEvents,
   CallPeer,
   CallStats,
+  CallType,
   Contact,
   Device,
   DeviceEvents,
   DeviceStatus,
   Offer,
   OfferEvents,
+  TransportKind,
   Wavoip,
 } from "@wavoip/wavoip-api";
 
@@ -135,12 +137,12 @@ export class FakeCallOutgoing extends FakeEmitter<CallOutgoingEvents> implements
 }
 
 export class FakeCallActive extends FakeEmitter<CallActiveEvents> implements CallActive {
-  type = "OFFICIAL" as const;
+  type: CallType = "OFFICIAL";
   direction = "OUTGOING" as const;
   status = "ACTIVE" as const;
   connectionStatus = "connected" as const;
   connection_status = "connected" as const;
-  transportKind = "webrtc" as const;
+  transportKind: TransportKind = "webrtc";
   audioAnalyserIn = Promise.resolve({} as AnalyserNode);
   audioAnalyserOut = Promise.resolve({} as AnalyserNode);
   audio_analyser = Promise.resolve({} as AnalyserNode);
